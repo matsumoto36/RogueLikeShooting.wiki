@@ -1,7 +1,13 @@
 Welcome to the RogueLikeShooting wiki!
 ```uml
 @startuml RogueLike
+scale 0.7
+
 namespace RogueLike.Matsumoto {
+
+	class PlayerCore {
+
+	}
 
 	namespace Charactor {
 
@@ -11,10 +17,6 @@ namespace RogueLike.Matsumoto {
 
 		class CharactorParameter <<struct>> {
 			
-		}
-
-		class PlayerCore {
-
 		}
 
 		class PlayerInput {
@@ -29,18 +31,14 @@ namespace RogueLike.Matsumoto {
 
 		}
 
-		Charactor <|-- PlayerCore
 		Charactor <|-- EnemyCore
 		Charactor *-- CharactorParameter
 
-		PlayerCore <-- PlayerInput
-		PlayerCore <-- PlayerMover
+		interface IEnemyAI {
+
+		}
 
 		namespace EnemyAI {
-			
-			interface IEnemyAI {
-
-			}
 
 			class EnemyAIAttacker {
 
@@ -49,13 +47,17 @@ namespace RogueLike.Matsumoto {
 			class EnemyAIShooter {
 
 			}
-
-			IEnemyAI <|.. EnemyAIAttacker
-			IEnemyAI <|.. EnemyAIShooter
-
-			RogueLike.Matsumoto.Charactor.EnemyCore *-- IEnemyAI
 		}
+
+		IEnemyAI <|.. RogueLike.Matsumoto.Charactor.EnemyAI.EnemyAIAttacker
+		IEnemyAI <|.. RogueLike.Matsumoto.Charactor.EnemyAI.EnemyAIShooter
+
+		EnemyCore *-- IEnemyAI
 	}
+
+	RogueLike.Matsumoto.Charactor.Charactor <|-- PlayerCore
+	PlayerCore <-- RogueLike.Matsumoto.Charactor.PlayerInput
+	PlayerCore <-- RogueLike.Matsumoto.Charactor.PlayerMover
 
 	namespace GameManagers {
 
@@ -96,6 +98,10 @@ namespace RogueLike.Matsumoto {
 		
 	}
 
+	interface IAttacker {
+
+	}
+
 	namespace Attack {
 		
 		class CharactorAttacker <<struct>> {
@@ -106,14 +112,10 @@ namespace RogueLike.Matsumoto {
 
 		}
 
-		interface IAttacker {
-
-		}
-
-		IAttacker <|.. CharactorAttacker
-		IAttacker <|.. NonCharactorAttacker
-
 	}
+
+	IAttacker <|.. RogueLike.Matsumoto.Attack.CharactorAttacker
+	IAttacker <|.. RogueLike.Matsumoto.Attack.NonCharactorAttacker
 
 }
 
@@ -127,11 +129,11 @@ namespace RogueLike.Katano {
 
 namespace RogueLike.Chikazawa {
 
-	namespace InputEventProvider {
+	interface IInputEventProvider {
+	
+	}
 
-		interface IInputEventProvider {
-		
-		}
+	namespace InputEventProvider {
 
 		class InputConfigData <<struct>> {
 
@@ -157,23 +159,23 @@ namespace RogueLike.Chikazawa {
 
 		}
 
-		IInputEventProvider <|.. AllInputProvider
-		IInputEventProvider <|.. PlayerInputProvider
-		IInputEventProvider <|.. DebugInputProvider
-
 		PlayerInputProvider *-- InputConfigData
 		InputKeyboard <-- PlayerInputProvider
 		InputController <-- PlayerInputProvider
 	}
+
+	IInputEventProvider <|.. RogueLike.Chikazawa.InputEventProvider.AllInputProvider
+	IInputEventProvider <|.. RogueLike.Chikazawa.InputEventProvider.PlayerInputProvider
+	IInputEventProvider <|.. RogueLike.Chikazawa.InputEventProvider.DebugInputProvider
 }
 
 namespace RogueLike.Nishiwaki {
 
+	interface IItem {
+
+	}
+
 	namespace Item {
-
-		interface IItem {
-
-		}
 
 		class Trap {
 
@@ -191,18 +193,19 @@ namespace RogueLike.Nishiwaki {
 
 		}
 
-		IItem <|.. Trap
-		IItem <|.. IWeapon
 		IWeapon <|.. WeaponRanged
 		IWeapon <|.. WeaponMelee
 
 	}
 
+	IItem <|.. RogueLike.Nishiwaki.Item.Trap
+	IItem <|.. RogueLike.Nishiwaki.Item.IWeapon
+
+	interface IBullet {
+
+	}
+
 	namespace Bullet {
-
-		interface IBullet {
-
-		}
 
 		class BulletObjectProvider {
 
@@ -228,7 +231,7 @@ namespace RogueLike.Nishiwaki {
 
 		}
 
-		IBullet <|.. Bullet
+		
 		Bullet *-- BulletParameter
 		Bullet <|-- BulletProjectile
 		Bullet <|-- BulletLezer
@@ -238,22 +241,24 @@ namespace RogueLike.Nishiwaki {
 
 	}
 
+	IBullet <|.. RogueLike.Nishiwaki.Bullet.Bullet
+
 }
 
 namespace RogueLike.Takahashi { 
 
 }
 
-RogueLike.Matsumoto.Charactor.Charactor <-- RogueLike.Katano.LevelGenerator
-RogueLike.Nishiwaki.Item.IItem <-- RogueLike.Katano.LevelGenerator
+RogueLike.Matsumoto.Charactor.Charactor <-down- RogueLike.Katano.LevelGenerator
+RogueLike.Nishiwaki.IItem <-- RogueLike.Katano.LevelGenerator
 
-RogueLike.Matsumoto.Attack.IAttacker <-- RogueLike.Nishiwaki.Item.IWeapon
-RogueLike.Matsumoto.Attack.IAttacker <-- RogueLike.Nishiwaki.Item.Trap
-RogueLike.Nishiwaki.Item.WeaponRanged *-- RogueLike.Nishiwaki.Bullet.IBullet
+RogueLike.Matsumoto.IAttacker <-down- RogueLike.Nishiwaki.Item.IWeapon
+RogueLike.Matsumoto.IAttacker <-down- RogueLike.Nishiwaki.Item.Trap
+RogueLike.Nishiwaki.Item.WeaponRanged *-- RogueLike.Nishiwaki.IBullet
 
-RogueLike.Matsumoto.GameManagers.ObjectPooler <-- RogueLike.Nishiwaki.Bullet.BulletObjectProvider
+RogueLike.Matsumoto.GameManagers.ObjectPooler <-down- RogueLike.Nishiwaki.Bullet.BulletObjectProvider
 
-RogueLike.Matsumoto.Charactor.PlayerInput <-- RogueLike.Chikazawa.InputEventProvider.IInputEventProvider
+RogueLike.Matsumoto.Charactor.PlayerInput <-up- RogueLike.Chikazawa.IInputEventProvider
 
 @enduml
 ```
